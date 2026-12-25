@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacha Saathi — Free, Honest, Zero-Ads AI Helper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --card: #FFFFFF;
+      --surface: #ECF6F3;
+      --amber-bg: #FDF3E7;
+      --text: #11221E;
+      --muted: #4A5F59;
+      --teal: #0D6B58;
+      --teal-fg: #FFFFFF;
+      --amber: #C26512;
+      --border: #DCE3DF;
+      --danger: #B42318;
+      --shadow: 0 2px 10px rgba(17, 34, 30, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0C1311;
+      --card: #141E1B;
+      --surface: #1A2B26;
+      --amber-bg: #2A2016;
+      --text: #E9F2EF;
+      --muted: #98ADA6;
+      --teal: #5FD6B3;
+      --teal-fg: #0C1311;
+      --amber: #FFB866;
+      --border: #243530;
+      --danger: #F97066;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { padding-top: 66px; padding-bottom: 84px; min-height: 100vh; transition: background 0.2s, color 0.2s; }
+    h1, h2, h3, .brand-name { font-family: 'Outfit', system-ui, sans-serif; margin: 0; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* Top Header */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 40;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-s {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--teal); color: var(--teal-fg);
+      display: grid; place-items: center; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 20px;
+    }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-family: inherit; font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: opacity 0.15s, border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--teal); }
+    .btn-primary { background: var(--teal); color: var(--teal-fg); border-color: var(--teal); }
+    .btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); padding: 4px 8px; font-size: 12px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Main Container */
+    .container { max-width: 820px; margin: 0 auto; padding: 14px 16px 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .hero {
+      border-radius: 14px; padding: 18px 16px; margin-bottom: 14px;
+      background: linear-gradient(135deg, var(--surface), var(--amber-bg));
+      border: 1px solid var(--border);
+    }
+    .hero h1 { font-size: 22px; margin-bottom: 4px; }
+    .hero p { margin: 0; font-size: 14px; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--surface); color: var(--teal); border: 1px solid var(--border); margin-bottom: 6px;
+    }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+
+    /* Forms */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 8px 0 4px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: 14px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > .grow { flex: 1; min-width: 160px; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 2px; color: var(--teal); }
+    .kpi-val.amber { color: var(--amber); }
+
+    /* Lists */
+    .item-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px;
+      background: var(--surface); color: var(--teal); font-weight: 600; margin-right: 4px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .error-msg { color: var(--danger); font-size: 13px; font-weight: 600; margin-top: 6px; }
+    .result-box {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: var(--surface); border-left: 4px solid var(--teal); font-size: 14px; line-height: 1.5;
+    }
+    .result-box.amber { background: var(--amber-bg); border-left-color: var(--amber); }
+
+    /* Tool sections */
+    .tool-panel { display: none; }
+    .tool-panel.active { display: block; }
+
+    /* Comments */
+    .comment-card {
+      padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-top: 8px;
+    }
+    .comment-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Fixed Bottom Navigation (5 buttons - Mobile & Desktop) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 8px;
+    }
+    .nav-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 10px; padding: 8px 4px; font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn.active { background: var(--teal); color: var(--teal-fg); }
+
+    /* Account Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    pre.rules-box {
+      background: #11221E; color: #E6F2EE; padding: 10px 12px; border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; overflow-x: auto; white-space: pre-wrap;
+    }
+    .preview-img { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-s">S</div>
+      <div>
+        <div class="brand-name">Sacha Saathi</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="themeToggle" type="button">Dark</button>
+      <button class="btn btn-primary" id="accountBtn" type="button">Account</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TOOL 1: PAISA TRACK -->
+    <section class="tool-panel active" id="panel-paisa-track">
+      <div class="hero">
+        <span class="badge">Zero-Ads · Local-First</span>
+        <h1>Mera Paisa Kahan Gaya?</h1>
+        <p>Sirf likhein ("chai paratha 220"), bol kar add karein, ya bank/EasyPaisa SMS paste karein.</p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <label for="monthlyBudget">Monthly Budget (PKR)</label>
+            <input id="monthlyBudget" type="number" min="0" placeholder="e.g. 50000" />
+          </div>
+          <button class="btn" id="saveBudgetBtn" type="button" style="margin-top:20px;">Budget Save</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Aaj ka Kharcha</div><div class="kpi-val mono" id="kpiToday">Rs. 0</div></div>
+          <div class="kpi"><div class="kpi-label">Is Mahine Total</div><div class="kpi-val mono" id="kpiMonth">Rs. 0</div></div>
+          <div class="kpi"><div class="kpi-label">Mahine ka Andaza</div><div class="kpi-val amber mono" id="kpiProj">Rs. 0</div></div>
+          <div class="kpi"><div class="kpi-label">Budget Bacha</div><div class="kpi-val mono" id="kpiLeft">Rs. 0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="expenseInput">Quick Entry / Bank ya EasyPaisa SMS</label>
+        <textarea id="expenseInput" placeholder="Misal: chai paratha 220  YA  Rs. 1,500 paid to Careem"></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-primary" id="addExpenseBtn" type="button">Add Kharcha</button>
+          <button class="btn" id="voiceBtn" type="button">Voice Input</button>
+          <button class="btn btn-amber" id="aiCoachBtn" type="button">AI Coach (3 Tips)</button>
+        </div>
+        <div id="coachResult" class="result-box" style="display:none;"></div>
+        <div class="item-list" id="expenseList"></div>
+      </div>
+    </section>
+
+    <!-- TOOL 2: RATE & CHECK -->
+    <section class="tool-panel" id="panel-rate-check">
+      <div class="hero">
+        <span class="badge amber">Honest Estimate · Live Quote Nahi</span>
+        <h1>Cheez Lene Se Pehle Sach Check Karein</h1>
+        <p>Product ka naam + dukandar ka rate likhein ya label ki photo lagayein.</p>
+      </div>
+      <div class="card">
+        <label for="prodName">Product Name &amp; Size</label>
+        <input id="prodName" type="text" placeholder="e.g. Cooking Oil 1 Liter" />
+        <label for="prodPrice">Dukandar Ka Manga Hua Rate (PKR)</label>
+        <input id="prodPrice" type="number" min="0" placeholder="e.g. 580" />
+        <label for="prodPhoto">Optional Product / Label Photo</label>
+        <input id="prodPhoto" type="file" accept="image/*" />
+        <img id="prodPreview" class="preview-img" alt="Product preview" />
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary" id="rateCheckBtn" type="button">Check Karein</button>
+        </div>
+        <div id="rateResult" class="result-box amber" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TOOL 3: LIFE LOCKER -->
+    <section class="tool-panel" id="panel-life-locker">
+      <div class="hero">
+        <span class="badge">Private · Local-First Storage</span>
+        <h1>Life Locker — Universal Daily Brain</h1>
+        <p>Bijli/gas consumer numbers, dawai, warranties aur receipts tag aur search ke saath save karein.</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="grow"><label for="lockerTitle">Title</label><input id="lockerTitle" placeholder="e.g. Bijli Consumer Number" /></div>
+          <div class="grow"><label for="lockerTags">Tags (comma separated)</label><input id="lockerTags" placeholder="bill, ghar" /></div>
+        </div>
+        <label for="lockerValue">Maloomat / Number / Note</label>
+        <textarea id="lockerValue" placeholder="e.g. LESCO Ref# 12345678901234"></textarea>
+        <button class="btn btn-primary" id="saveLockerBtn" type="button" style="margin-top:8px;">Locker Mein Save</button>
+      </div>
+
+      <div class="card">
+        <label for="lockerSearch">Search Saved Records / AI Q&amp;A</label>
+        <div class="row">
+          <input class="grow" id="lockerSearch" placeholder="e.g. bijli number kya hai?" />
+          <button class="btn btn-amber" id="lockerAskBtn" type="button">Locker Se Poochhein</button>
+        </div>
+        <div id="lockerQaResult" class="result-box" style="display:none;"></div>
+        <div class="item-list" id="lockerList"></div>
+      </div>
+    </section>
+
+    <!-- TOOL 4: AAJ KA KHANA -->
+    <section class="tool-panel" id="panel-aaj-ka-khana">
+      <div class="hero">
+        <span class="badge amber">Kitchen Helper</span>
+        <h1>Ghar Ke Samaan Se Aaj Kya Banega?</h1>
+        <p>Mojood sabzi/samaan likhein ya fridge ki photo upload karein — 3 asaan, sasti desi dishes paayein.</p>
+      </div>
+      <div class="card">
+        <label for="kitchenItems">Ghar Mein Mojood Samaan</label>
+        <textarea id="kitchenItems" placeholder="e.g. 2 aalu, 1 pyaz, tamatar, ande, haldi, namak"></textarea>
+        <label for="cookTime">Cooking Time</label>
+        <select id="cookTime">
+          <option value="20 min">20 min (Jhatpat)</option>
+          <option value="30 min" selected>30 min (Aasan)</option>
+          <option value="45+ min">45+ min (Tafseeli)</option>
+        </select>
+        <label for="fridgePhoto">Optional Fridge / Samaan Photo</label>
+        <input id="fridgePhoto" type="file" accept="image/*" />
+        <img id="fridgePreview" class="preview-img" alt="Fridge preview" />
+        <button class="btn btn-primary" id="khanaBtn" type="button" style="margin-top:10px;">3 Dishes Batayein</button>
+        <div id="khanaResult" class="result-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TOOL 5: SAMJHAO -->
+    <section class="tool-panel" id="panel-samjhao">
+      <div class="hero">
+        <span class="badge">Calm Desk · Seedhi Roman Urdu</span>
+        <h1>Har Mushkil Kaghaz Ko Seedhi Urdu Mein Samjhein</h1>
+        <p>Doctor report, bank SMS, rent/job contract ya bill paste karein ya photo lagayein.</p>
+      </div>
+      <div class="card">
+        <label for="docText">Text Paste Karein</label>
+        <textarea id="docText" placeholder="Bank SMS, bill, contract ya report ka text yahan paste karein..."></textarea>
+        <label for="docPhoto">Optional Photo Upload</label>
+        <input id="docPhoto" type="file" accept="image/*" />
+        <img id="docPreview" class="preview-img" alt="Document preview" />
+        <button class="btn btn-primary" id="samjhaoBtn" type="button" style="margin-top:10px;">Seedhi Urdu Mein Samjhao</button>
+        <div id="samjhaoResult" class="result-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- SHARED REAL-TIME COMMENTS & ANTI-SPAM SECTION -->
+    <section class="card" id="commentsSection">
+      <h3 style="font-size:16px;">Tajurbay &amp; Comments (<span id="commentToolLabel">Paisa Track</span>)</h3>
+      <p class="muted" style="margin:4px 0 8px;">Links, phone numbers, @handles, earning ads, crypto/BISP bilkul block hain.</p>
+      <label for="commentItem">Optional Dish / Product Naam</label>
+      <input id="commentItem" placeholder="e.g. Daal Mash / Cooking Oil" />
+      <label for="commentText">Aap Ka Comment</label>
+      <textarea id="commentText" placeholder="Apna sacha tajurba share karein..."></textarea>
+      <button class="btn btn-primary" id="postCommentBtn" type="button" style="margin-top:8px;">Comment Post Karein</button>
+      <div id="commentError" class="error-msg"></div>
+      <div id="commentList"></div>
+    </section>
+
+  </main>
+
+  <!-- Fixed 5-Button Bottom Navigation (Mobile & Desktop) -->
+  <nav class="bottom-nav" aria-label="Primary Tools">
+    <button class="nav-btn active" data-tool="paisa-track" data-label="Paisa Track"><span>₹</span><span>Paisa Track</span></button>
+    <button class="nav-btn" data-tool="rate-check" data-label="Rate & Check"><span>⚖</span><span>Rate &amp; Check</span></button>
+    <button class="nav-btn" data-tool="life-locker" data-label="Life Locker"><span>🔒</span><span>Life Locker</span></button>
+    <button class="nav-btn" data-tool="aaj-ka-khana" data-label="Aaj Ka Khana"><span>🍲</span><span>Aaj Ka Khana</span></button>
+    <button class="nav-btn" data-tool="samjhao" data-label="Samjhao"><span>📄</span><span>Samjhao</span></button>
+  </nav>
+
+  <!-- Account & Copyable Firestore Rules Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2>Account &amp; Cloud Sync</h2>
+        <button class="btn btn-sm" id="closeModalBtn" type="button">Close</button>
+      </div>
+      <p class="muted" id="authStatus">Guest Mode Active — Aap ka data locally save ho raha hai.</p>
+      <div class="card" style="padding:12px; margin:10px 0;">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" placeholder="you@example.com" />
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" placeholder="Min 6 characters" />
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-primary" id="emailLoginBtn" type="button">Login / Register</button>
+          <button class="btn" id="googleLoginBtn" type="button">Google Sign-In</button>
+        </div>
+        <p class="muted" style="margin:6px 0 0; font-size:12px;">Apni Firebase config niche JS ke <code>FIREBASE_CONFIG</code> object mein paste karein.</p>
+      </div>
+
+      <div class="row" style="justify-content:space-between; align-items:center; margin-top:10px;">
+        <strong style="font-size:13px;">Firestore Security Rules</strong>
+        <button class="btn btn-sm btn-amber" id="copyRulesBtn" type="button">Copy Rules</button>
+      </div>
+      <pre class="rules-box" id="firestoreRules">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{collection}/{docId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId
+        && collection in ['expenses', 'locker', 'finance_prefs'];
+    }
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 2
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.toolId in [
+          'paisa-track','rate-check','life-locker','aaj-ka-khana','samjhao'
+        ];
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy']);
+      allow delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+  }
+}</pre>
+      <p class="muted" style="font-size:12px; margin:0;">Paste path: Firebase Console &gt; Build &gt; Firestore Database &gt; Rules</p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIG & LOCAL-FIRST STORAGE (Paste your Firebase keys here later)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      appId: ""
+    };
+    const AI_MODEL = "gemini-3.5-flash-lite";
+    const KEYS = {
+      theme: "ss_theme",
+      budget: "ss_budget",
+      expenses: "ss_expenses",
+      locker: "ss_locker",
+      comments: "ss_comments"
+    };
+    let activeTool = "paisa-track";
+    const currentUser = { uid: "guest-local", name: "Guest User" };
+
+    const load = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
+    };
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const fmt = (n) => "Rs. " + Math.round(n || 0).toLocaleString("en-PK");
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    // =========================================================================
+    // 2. THEME TOGGLE & NAVIGATION
+    // =========================================================================
+    const applyTheme = (t) => {
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("themeToggle").textContent = t === "dark" ? "Light" : "Dark";
+      localStorage.setItem(KEYS.theme, t);
+    };
+    applyTheme(localStorage.getItem(KEYS.theme) || "light");
+    document.getElementById("themeToggle").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    };
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.onclick = () => {
+        activeTool = btn.dataset.tool;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tool-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + activeTool));
+        document.getElementById("commentToolLabel").textContent = btn.dataset.label;
+        renderComments();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+
+    // Account modal & Copy Rules
+    const modal = document.getElementById("accountModal");
+    document.getElementById("accountBtn").onclick = () => modal.classList.add("open");
+    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+    document.getElementById("copyRulesBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("firestoreRules").textContent);
+      document.getElementById("copyRulesBtn").textContent = "Copied!";
+      setTimeout(() => (document.getElementById("copyRulesBtn").textContent = "Copy Rules"), 1500);
+    };
+    document.getElementById("emailLoginBtn").onclick = () => {
+      document.getElementById("authStatus").textContent = FIREBASE_CONFIG.apiKey
+        ? "Firebase connected — Email Auth flow wire karein."
+        : "Firebase config abhi khaali hai — Guest local mode chal raha hai.";
+    };
+    document.getElementById("googleLoginBtn").onclick = document.getElementById("emailLoginBtn").onclick;
+
+    // Image preview helper
+    const bindPreview = (inputId, imgId) => {
+      document.getElementById(inputId).onchange = (e) => {
+        const file = e.target.files?.[0];
+        const img = document.getElementById(imgId);
+        if (!file) { img.style.display = "none"; return; }
+        img.src = URL.createObjectURL(file);
+        img.style.display = "block";
+      };
+    };
+    bindPreview("prodPhoto", "prodPreview");
+    bindPreview("fridgePhoto", "fridgePreview");
+    bindPreview("docPhoto", "docPreview");
+
+    // =========================================================================
+    // 3. TOOL 1 — PAISA TRACK (REAL-TIME LOCAL MATH + VOICE + AI HOOK)
+    // =========================================================================
+    const detectCategory = (text) => {
+      const s = text.toLowerCase();
+      if (/chai|paratha|roti|khana|biryani|burger|doodh|hotel|sabzi|grocery/.test(s)) return "Khana";
+      if (/petrol|careem|indrive|bike|bus|rickshaw|fuel|safar/.test(s)) return "Safar";
+      if (/bill|bijli|gas|internet|ptcl|jazz|zong|telenor|rent/.test(s)) return "Bills";
+      if (/dawai|doctor|clinic|pharmacy|sehat|hospital/.test(s)) return "Sehat";
+      return "Other";
+    };
+
+    const parseExpense = (raw) => {
+      const match = raw.replace(/,/g, "").match(/(\d+(?:\.\d{1,2})?)/);
+      if (!match) return null;
+      const amount = parseFloat(match[1]);
+      const title = raw.replace(match[0], "").replace(/rs\.?|pkr|paid|to|spent/gi, "").trim() || "Kharcha";
+      return { id: Date.now() + Math.random(), title, amount, category: detectCategory(raw), date: todayStr() };
+    };
+
+    const renderExpenses = () => {
+      const expenses = load(KEYS.expenses, []);
+      const budget = Number(load(KEYS.budget, 0));
+      document.getElementById("monthlyBudget").value = budget || "";
+      const today = todayStr();
+      const month = today.slice(0, 7);
+      const dayOfMonth = new Date().getDate();
+      const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+
+      const todaySum = expenses.filter((e) => e.date === today).reduce((a, b) => a + b.amount, 0);
+      const monthSum = expenses.filter((e) => e.date.startsWith(month)).reduce((a, b) => a + b.amount, 0);
+      const projected = dayOfMonth > 0 ? (monthSum / dayOfMonth) * daysInMonth : 0;
+      const left = budget ? budget - monthSum : 0;
+
+      document.getElementById("kpiToday").textContent = fmt(todaySum);
+      document.getElementById("kpiMonth").textContent = fmt(monthSum);
+      document.getElementById("kpiProj").textContent = fmt(projected);
+      document.getElementById("kpiLeft").textContent = budget ? fmt(left) : "Set Budget";
+
+      const list = document.getElementById("expenseList");
+      list.innerHTML = expenses.length ? "" : '<p class="muted">Abhi koi kharcha save nahi hai.</p>';
+      expenses.slice().reverse().forEach((e) => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = `<div><strong>${e.title}</strong><div class="muted"><span class="tag">${e.category}</span>${e.date}</div></div>
+          <div class="row"><span class="mono"><strong>${fmt(e.amount)}</strong></span>
+          <button class="btn btn-danger" type="button">Delete</button></div>`;
+        row.querySelector("button").onclick = () => {
+          save(KEYS.expenses, expenses.filter((x) => x.id !== e.id));
+          renderExpenses();
+        };
+        list.appendChild(row);
+      });
+    };
+
+    document.getElementById("saveBudgetBtn").onclick = () => {
+      save(KEYS.budget, Number(document.getElementById("monthlyBudget").value) || 0);
+      renderExpenses();
+    };
+    document.getElementById("addExpenseBtn").onclick = () => {
+      const inp = document.getElementById("expenseInput");
+      const item = parseExpense(inp.value);
+      if (!item) return;
+      const list = load(KEYS.expenses, []);
+      list.push(item);
+      save(KEYS.expenses, list);
+      inp.value = "";
+      renderExpenses();
+    };
+    document.getElementById("voiceBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Is browser mein voice input supported nahi hai.");
+      const rec = new SR();
+      rec.lang = "en-PK";
+      rec.onresult = (e) => { document.getElementById("expenseInput").value = e.results[0][0].transcript; };
+      rec.start();
+    };
+    document.getElementById("aiCoachBtn").onclick = () => {
+      const expenses = load(KEYS.expenses, []);
+      const box = document.getElementById("coachResult");
+      box.style.display = "block";
+      if (!expenses.length) {
+        box.textContent = "Pehle kam az kam 1 asli kharcha add karein taake AI Coach aap ke real numbers dekh kar 3 honest mashware de sake.";
+        return;
+      }
+      const byCat = {};
+      expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+      const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+      box.innerHTML = `<strong>AI Coach (${AI_MODEL} Ready):</strong><br>
+        1. Sab se zyada kharcha <strong>${top[0]}</strong> (${fmt(top[1])}) par hua hai — aglay hafte is category mein rozana choti limit rakhein.<br>
+        2. Har entry foran likhein taake chote chote kharche chup na sakein.<br>
+        3. Server route <code>/api/ai/paisa-track</code> connect karne par deep personalized bachat plan yahan live aayega.`;
+    };
+
+    // =========================================================================
+    // 4. SERVER-SIDE AI CALL HELPER (For Tools 2, 4, 5)
+    // =========================================================================
+    const callAiEndpoint = async (endpoint, payload, boxId, fallbackMsg) => {
+      const box = document.getElementById(boxId);
+      box.style.display = "block";
+      box.textContent = "Check ho raha hai...";
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: AI_MODEL, ...payload })
+        });
+        if (!res.ok) throw new Error("API offline");
+        const data = await res.json();
+        box.textContent = data.summary || JSON.stringify(data, null, 2);
+      } catch {
+        box.innerHTML = fallbackMsg;
+      }
+    };
+
+    document.getElementById("rateCheckBtn").onclick = () => {
+      const name = document.getElementById("prodName").value.trim();
+      const price = document.getElementById("prodPrice").value.trim();
+      if (!name) return;
+      callAiEndpoint(
+        "/api/ai/rate-check",
+        { name, price },
+        "rateResult",
+        `<strong>Note:</strong> Ye andazatan estimate tool hai, live store quote nahi. <strong>${name}</strong> (Rs. ${price || "—"}) ke live AI audit, red flags aur 2 saste alternatives ke liye server route <code>/api/ai/rate-check</code> (${AI_MODEL}) connect karein.`
+      );
+    };
+
+    document.getElementById("khanaBtn").onclick = () => {
+      const items = document.getElementById("kitchenItems").value.trim();
+      const time = document.getElementById("cookTime").value;
+      if (!items) return;
+      callAiEndpoint(
+        "/api/ai/aaj-ka-khana",
+        { items, time },
+        "khanaResult",
+        `Samaan <strong>${items}</strong> (${time}) ke liye 3 desi recipes aur 1 food-saving tip haasil karne ke liye server route <code>/api/ai/aaj-ka-khana</code> connect karein.`
+      );
+    };
+
+    document.getElementById("samjhaoBtn").onclick = () => {
+      const text = document.getElementById("docText").value.trim();
+      if (!text && !document.getElementById("docPhoto").files.length) return;
+      callAiEndpoint(
+        "/api/ai/samjhao",
+        { text },
+        "samjhaoResult",
+        `1) Asal matlab, 2) Chupa risk/penalty/abnormal value, aur 3) Agla exact step seedhi Roman Urdu mein paane ke liye server route <code>/api/ai/samjhao</code> connect karein. Dhundli photo par AI andaza nahi lagayega.`
+      );
+    };
+
+    // =========================================================================
+    // 5. TOOL 3 — LIFE LOCKER (STRICT GROUNDED Q&A)
+    // =========================================================================
+    const renderLocker = (filter = "") => {
+      const items = load(KEYS.locker, []);
+      const q = filter.toLowerCase();
+      const shown = items.filter((i) => !q || (i.title + " " + i.value + " " + i.tags.join(" ")).toLowerCase().includes(q));
+      const list = document.getElementById("lockerList");
+      list.innerHTML = shown.length ? "" : '<p class="muted">Koi record match nahi hua.</p>';
+      shown.slice().reverse().forEach((i) => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = `<div><strong>${i.title}</strong><div class="mono" style="font-size:13px;margin:2px 0;">${i.value}</div>
+          <div>${i.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>
+          <button class="btn btn-danger" type="button">Delete</button>`;
+        row.querySelector("button").onclick = () => {
+          save(KEYS.locker, items.filter((x) => x.id !== i.id));
+          renderLocker(document.getElementById("lockerSearch").value);
+        };
+        list.appendChild(row);
+      });
+    };
+    document.getElementById("saveLockerBtn").onclick = () => {
+      const title = document.getElementById("lockerTitle").value.trim();
+      const value = document.getElementById("lockerValue").value.trim();
+      if (!title || !value) return;
+      const tags = document.getElementById("lockerTags").value.split(",").map((t) => t.trim()).filter(Boolean);
+      const items = load(KEYS.locker, []);
+      items.push({ id: Date.now() + Math.random(), title, value, tags });
+      save(KEYS.locker, items);
+      document.getElementById("lockerTitle").value = "";
+      document.getElementById("lockerValue").value = "";
+      document.getElementById("lockerTags").value = "";
+      renderLocker();
+    };
+    document.getElementById("lockerSearch").oninput = (e) => renderLocker(e.target.value);
+    document.getElementById("lockerAskBtn").onclick = () => {
+      const q = document.getElementById("lockerSearch").value.trim().toLowerCase();
+      const box = document.getElementById("lockerQaResult");
+      box.style.display = "block";
+      const words = q.split(/\s+/).filter((w) => w.length > 2);
+      const hits = load(KEYS.locker, []).filter((i) =>
+        words.some((w) => (i.title + " " + i.value + " " + i.tags.join(" ")).toLowerCase().includes(w))
+      );
+      if (!hits.length) {
+        box.textContent = "Ye maloomat aap ke Life Locker mein mojood nahi hai.";
+      } else {
+        box.innerHTML = hits.map((h) => `<strong>${h.title}:</strong> <span class="mono">${h.value}</span>`).join("<br>");
+      }
+    };
+
+    // =========================================================================
+    // 6. STRICT ANTI-SPAM MODERATION + PER-TOOL COMMENTS & LIKES
+    // =========================================================================
+    const BLOCK_RULES = [
+      { re: /(https?:\/\/|www\.|wa\.me|t\.me|bit\.ly|\b\w+\.(com|pk|net|org|io|xyz|co|info|me)\b|\bdot\s*(com|pk|net)\b)/i, msg: "Links ya website addresses comment mein allowed nahi hain." },
+      { re: /(@[a-z0-9_]{3,}|(\+?92|0)[\s-]?3\d{2}[\s-]?\d{7}|\b\d{10,13}\b|\b(whatsapp|dm\s*me|inbox|contact\s*me)\b)/i, msg: "Phone number, @handle, ya WhatsApp/DM allowed nahi hai." },
+      { re: /\b(online\s*earning|paisa\s*kamao|ghar\s*bethe|referral|promo\s*code|invite\s*code|earn\s*daily)\b/i, msg: "Earning ads, referral ya promo codes share karna mana hai." },
+      { re: /\b(crypto|bitcoin|usdt|forex|trading\s*signal|bisp|ehsaas|lottery|inaam)\b/i, msg: "Crypto, forex, BISP ya lottery comments allowed nahi hain." }
+    ];
+
+    const validateComment = (text) => {
+      const clean = text.trim();
+      if (clean.length < 2) return { ok: false, msg: "Comment bohat chota hai." };
+      if (clean.length > 500) return { ok: false, msg: "Comment 500 huroof se chota rakhein." };
+      for (const r of BLOCK_RULES) if (r.re.test(clean)) return { ok: false, msg: r.msg };
+      return { ok: true };
+    };
+
+    const renderComments = () => {
+      const all = load(KEYS.comments, []);
+      const filtered = all.filter((c) => c.toolId === activeTool);
+      const box = document.getElementById("commentList");
+      box.innerHTML = filtered.length ? "" : '<p class="muted" style="margin-top:8px;">Abhi is tool par koi comment nahi hai.</p>';
+      filtered.slice().reverse().forEach((c) => {
+        const liked = (c.likedBy || []).includes(currentUser.uid);
+        const div = document.createElement("div");
+        div.className = "comment-card";
+        div.innerHTML = `
+          <div class="comment-meta">
+            <span><strong>${c.author}</strong> ${c.item ? `<span class="tag">${c.item}</span>` : ""}</span>
+            <span>${c.date}</span>
+          </div>
+          <div style="font-size:14px;">${c.text}</div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-sm" data-like="1">${liked ? "Liked" : "Like"} (${(c.likedBy || []).length})</button>
+            ${c.uid === currentUser.uid ? '<button class="btn btn-danger" data-del="1">Delete</button>' : ""}
+          </div>`;
+        div.querySelector("[data-like]").onclick = () => {
+          const next = load(KEYS.comments, []).map((x) => {
+            if (x.id !== c.id) return x;
+            const likes = new Set(x.likedBy || []);
+            likes.has(currentUser.uid) ? likes.delete(currentUser.uid) : likes.add(currentUser.uid);
+            return { ...x, likedBy: [...likes] };
+          });
+          save(KEYS.comments, next);
+          renderComments();
+        };
+        const delBtn = div.querySelector("[data-del]");
+        if (delBtn) delBtn.onclick = () => {
+          save(KEYS.comments, load(KEYS.comments, []).filter((x) => x.id !== c.id));
+          renderComments();
+        };
+        box.appendChild(div);
+      });
+    };
+
+    document.getElementById("postCommentBtn").onclick = () => {
+      const err = document.getElementById("commentError");
+      const text = document.getElementById("commentText").value;
+      const item = document.getElementById("commentItem").value.trim();
+      const check = validateComment(text);
+      if (!check.ok) { err.textContent = check.msg; return; }
+      err.textContent = "";
+      const all = load(KEYS.comments, []);
+      all.push({
+        id: Date.now() + Math.random(), toolId: activeTool, uid: currentUser.uid,
+        author: currentUser.name, item, text: text.trim(), likedBy: [], date: todayStr()
+      });
+      save(KEYS.comments, all);
+      document.getElementById("commentText").value = "";
+      document.getElementById("commentItem").value = "";
+      renderComments();
+    };
+
+    // Init
+    renderExpenses();
+    renderLocker();
+    renderComments();
+  </script>
+</body>
+</html>
