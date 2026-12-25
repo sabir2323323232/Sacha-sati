@@ -1,914 +1,198 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sacha Saathi — Free, Honest, Zero-Ads AI Helper</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>AI Price Checker — Live Market Comparator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #F7F6F2;
-      --card: #FFFFFF;
-      --surface: #ECF6F3;
-      --amber-bg: #FDF3E7;
-      --text: #11221E;
-      --muted: #4A5F59;
-      --teal: #0D6B58;
-      --teal-fg: #FFFFFF;
-      --amber: #C26512;
-      --border: #DCE3DF;
-      --danger: #B42318;
-      --shadow: 0 2px 10px rgba(17, 34, 30, 0.05);
-    }
-
-    [data-theme="dark"] {
-      --bg: #0C1311;
-      --card: #141E1B;
-      --surface: #1A2B26;
-      --amber-bg: #2A2016;
-      --text: #E9F2EF;
-      --muted: #98ADA6;
-      --teal: #5FD6B3;
-      --teal-fg: #0C1311;
-      --amber: #FFB866;
-      --border: #243530;
-      --danger: #F97066;
-      --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-    body { padding-top: 66px; padding-bottom: 88px; min-height: 100vh; transition: background 0.2s, color 0.2s; }
-    h1, h2, h3, .brand-name { font-family: 'Outfit', system-ui, sans-serif; margin: 0; }
-    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-
-    .topbar {
-      position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 40;
-      background: var(--card); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-s {
-      width: 34px; height: 34px; border-radius: 10px; background: var(--teal); color: var(--teal-fg);
-      display: grid; place-items: center; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 20px;
-    }
-    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-
-    .btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; font-family: inherit; font-weight: 600; font-size: 13px;
-      cursor: pointer; transition: opacity 0.15s, border-color 0.15s;
-    }
-    .btn:hover { border-color: var(--teal); }
-    .btn-primary { background: var(--teal); color: var(--teal-fg); border-color: var(--teal); }
-    .btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
-    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); padding: 4px 8px; font-size: 12px; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-
-    .container { max-width: 820px; margin: 0 auto; padding: 14px 16px 24px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
-    }
-    .hero {
-      border-radius: 14px; padding: 18px 16px; margin-bottom: 14px;
-      background: linear-gradient(135deg, var(--surface), var(--amber-bg));
-      border: 1px solid var(--border);
-    }
-    .hero h1 { font-size: 22px; margin-bottom: 4px; }
-    .hero p { margin: 0; font-size: 14px; color: var(--muted); }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: var(--surface); color: var(--teal); border: 1px solid var(--border); margin-bottom: 6px;
-    }
-    .badge.amber { background: var(--amber-bg); color: var(--amber); }
-
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 8px 0 4px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-family: inherit; font-size: 14px;
-    }
-    textarea { min-height: 76px; resize: vertical; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .row > .grow { flex: 1; min-width: 160px; }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
-    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); }
-    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 2px; color: var(--teal); }
-    .kpi-val.amber { color: var(--amber); }
-
-    .item-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .list-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
-    }
-    .tag {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px;
-      background: var(--surface); color: var(--teal); font-weight: 600; margin-right: 4px;
-    }
-    .muted { color: var(--muted); font-size: 13px; }
-    .error-msg { color: var(--danger); font-size: 13px; font-weight: 600; margin-top: 6px; }
-    .ok-msg { color: var(--teal); font-size: 13px; font-weight: 600; margin-top: 6px; }
-    .result-box {
-      margin-top: 12px; padding: 12px; border-radius: 10px; white-space: pre-wrap;
-      background: var(--surface); border-left: 4px solid var(--teal); font-size: 14px; line-height: 1.55;
-    }
-    .result-box.amber { background: var(--amber-bg); border-left-color: var(--amber); }
-
-    .tool-panel { display: none; }
-    .tool-panel.active { display: block; }
-
-    .comment-card {
-      padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-top: 8px;
-    }
-    .comment-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 8px;
-    }
-    .nav-btn {
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      border-radius: 10px; padding: 8px 4px; font-family: inherit; font-size: 11px; font-weight: 700;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    }
-    .nav-btn.active { background: var(--teal); color: var(--teal-fg); }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 100;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-    }
-    pre.rules-box {
-      background: #11221E; color: #E6F2EE; padding: 10px 12px; border-radius: 10px;
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; overflow-x: auto; white-space: pre-wrap;
-    }
-    .preview-img { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); display: none; }
+    body { font-family: Inter, system-ui, Arial, sans-serif; background: #f4f7fc; color: #17243a; }
+    .card { background: #fff; border: 1px solid #e4eaf3; border-radius: 18px; box-shadow: 0 8px 24px rgba(20, 87, 184, 0.06); }
+    .verdict-cheap { background: #eaf8f0; color: #126b42; border: 1px solid #bfe8cf; }
+    .verdict-fair { background: #fff8df; color: #7a5800; border: 1px solid #f0d77d; }
+    .verdict-expensive { background: #fff0ef; color: #a62323; border: 1px solid #f7c6c2; }
   </style>
 </head>
-<body>
+<body class="min-h-screen p-4 sm:p-6">
+  <div class="max-w-3xl mx-auto space-y-5">
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo-s">S</div>
-      <div class="brand-name">Sacha Saathi</div>
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-[#103f8b] to-[#1765ce] text-white rounded-2xl p-5 flex items-center justify-between gap-4">
+      <div>
+        <span class="inline-block text-[11px] font-bold bg-amber-300 text-slate-900 px-2.5 py-0.5 rounded-full">AI + LIVE WEB</span>
+        <h1 class="text-2xl font-extrabold mt-1">AI Price Checker</h1>
+        <p class="text-xs text-blue-100 mt-1">Image, product name aur apni price daalein — AI real-time websites &amp; marketplaces check karega.</p>
+      </div>
+      <div class="text-4xl">🔍</div>
     </div>
-    <div class="top-actions">
-      <button class="btn" id="themeToggle" type="button">Dark</button>
-      <button class="btn btn-primary" id="accountBtn" type="button">Account</button>
+
+    <!-- Input Form -->
+    <form id="checkForm" class="card p-5 space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key (Google AI Studio se free key)</label>
+        <input id="apiKey" type="password" required placeholder="AIza..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-600" />
+        <p class="text-[11px] text-slate-400 mt-1">Aapki key sirf aapke browser mein use hoti hai (kahin save nahi hoti).</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Product Name / Model</label>
+          <input id="productName" required placeholder="e.g. Infinix Smart 8 4/128" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Aapko Batayi Hui Qemat (Rs / PKR)</label>
+          <input id="userPrice" type="number" min="1" required placeholder="e.g. 26000" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-600" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Product Image (Optional lekin behtar accuracy ke liye lagayein)</label>
+        <input id="productImage" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold" />
+        <img id="preview" class="hidden mt-3 max-h-48 rounded-xl border border-slate-200 object-contain" alt="Preview" />
+      </div>
+
+      <button id="submitBtn" type="submit" class="w-full py-3 rounded-xl bg-[#1457b8] hover:bg-[#0d3d83] text-white font-bold text-sm transition">
+        Check Live Market Price
+      </button>
+    </form>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden card p-5 text-center text-sm font-semibold text-blue-700">
+      Websites aur marketplaces check ho rahe hain... intezar karein.
     </div>
-  </header>
 
-  <main class="container">
+    <!-- Error -->
+    <div id="errorBox" class="hidden verdict-expensive rounded-2xl p-4 text-sm font-semibold"></div>
 
-    <!-- TOOL 1: PAISA TRACK -->
-    <section class="tool-panel active" id="panel-paisa-track">
-      <div class="hero">
-        <span class="badge">Zero-Ads · Local-First + Cloud Sync</span>
-        <h1>Mera Paisa Kahan Gaya?</h1>
-        <p>Sirf likhein ("chai paratha 220"), bol kar add karein, ya bank/EasyPaisa SMS paste karein.</p>
+    <!-- Result -->
+    <div id="resultCard" class="hidden card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">Market Analysis Result</h2>
+        <span id="verdictBadge" class="px-3 py-1 rounded-full text-xs font-extrabold"></span>
       </div>
-
-      <div class="card">
-        <div class="row">
-          <div class="grow">
-            <label for="monthlyBudget">Monthly Budget (PKR)</label>
-            <input id="monthlyBudget" type="number" min="0" placeholder="e.g. 50000" />
-          </div>
-          <button class="btn" id="saveBudgetBtn" type="button" style="margin-top:20px;">Budget Save</button>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">Aaj ka Kharcha</div><div class="kpi-val mono" id="kpiToday">Rs. 0</div></div>
-          <div class="kpi"><div class="kpi-label">Is Mahine Total</div><div class="kpi-val mono" id="kpiMonth">Rs. 0</div></div>
-          <div class="kpi"><div class="kpi-label">Mahine ka Andaza</div><div class="kpi-val amber mono" id="kpiProj">Rs. 0</div></div>
-          <div class="kpi"><div class="kpi-label">Budget Bacha</div><div class="kpi-val mono" id="kpiLeft">Rs. 0</div></div>
-        </div>
+      <div id="resultText" class="text-sm leading-relaxed whitespace-pre-wrap text-slate-800"></div>
+      <div id="sourcesWrap" class="hidden pt-3 border-t border-slate-200">
+        <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Live Sources Checked</h3>
+        <div id="sourcesList" class="flex flex-wrap gap-2"></div>
       </div>
-
-      <div class="card">
-        <label for="expenseInput">Quick Entry / Bank ya EasyPaisa SMS</label>
-        <textarea id="expenseInput" placeholder="Misal: chai paratha 220  YA  Rs. 1,500 paid to Careem"></textarea>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn btn-primary" id="addExpenseBtn" type="button">Add Kharcha</button>
-          <button class="btn" id="voiceBtn" type="button">Voice Input</button>
-          <button class="btn btn-amber" id="aiCoachBtn" type="button">AI Coach (3 Tips)</button>
-        </div>
-        <div id="coachResult" class="result-box" style="display:none;"></div>
-        <div class="item-list" id="expenseList"></div>
-      </div>
-    </section>
-
-    <!-- TOOL 2: RATE & CHECK -->
-    <section class="tool-panel" id="panel-rate-check">
-      <div class="hero">
-        <span class="badge amber">Honest Estimate · Live Quote Nahi</span>
-        <h1>Cheez Lene Se Pehle Sach Check Karein</h1>
-        <p>Product ka naam + dukandar ka rate likhein ya label ki photo upload karein.</p>
-      </div>
-      <div class="card">
-        <label for="prodName">Product Name &amp; Size</label>
-        <input id="prodName" type="text" placeholder="e.g. Cooking Oil 1 Liter" />
-        <label for="prodPrice">Dukandar Ka Manga Hua Rate (PKR)</label>
-        <input id="prodPrice" type="number" min="0" placeholder="e.g. 580" />
-        <label for="prodPhoto">Optional Product / Label Photo</label>
-        <input id="prodPhoto" type="file" accept="image/*" />
-        <img id="prodPreview" class="preview-img" alt="Product preview" />
-        <div class="row" style="margin-top:10px;">
-          <button class="btn btn-primary" id="rateCheckBtn" type="button">Check Karein</button>
-        </div>
-        <div id="rateResult" class="result-box amber" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- TOOL 3: LIFE LOCKER -->
-    <section class="tool-panel" id="panel-life-locker">
-      <div class="hero">
-        <span class="badge">Private · Local-First + Cloud Sync</span>
-        <h1>Life Locker — Universal Daily Brain</h1>
-        <p>Bijli/gas consumer numbers, dawai, warranties aur receipts tag aur search ke saath save karein.</p>
-      </div>
-      <div class="card">
-        <div class="row">
-          <div class="grow"><label for="lockerTitle">Title</label><input id="lockerTitle" placeholder="e.g. Bijli Consumer Number" /></div>
-          <div class="grow"><label for="lockerTags">Tags (comma separated)</label><input id="lockerTags" placeholder="bill, ghar" /></div>
-        </div>
-        <label for="lockerValue">Maloomat / Number / Note</label>
-        <textarea id="lockerValue" placeholder="e.g. LESCO Ref# 12345678901234"></textarea>
-        <button class="btn btn-primary" id="saveLockerBtn" type="button" style="margin-top:8px;">Locker Mein Save</button>
-      </div>
-
-      <div class="card">
-        <label for="lockerSearch">Search Saved Records / AI Q&amp;A</label>
-        <div class="row">
-          <input class="grow" id="lockerSearch" placeholder="e.g. bijli number kya hai?" />
-          <button class="btn btn-amber" id="lockerAskBtn" type="button">Locker Se Poochhein</button>
-        </div>
-        <div id="lockerQaResult" class="result-box" style="display:none;"></div>
-        <div class="item-list" id="lockerList"></div>
-      </div>
-    </section>
-
-    <!-- TOOL 4: AAJ KA KHANA -->
-    <section class="tool-panel" id="panel-aaj-ka-khana">
-      <div class="hero">
-        <span class="badge amber">Kitchen Helper</span>
-        <h1>Ghar Ke Samaan Se Aaj Kya Banega?</h1>
-        <p>Mojood sabzi/samaan likhein ya fridge ki photo upload karein — 3 asaan, sasti desi dishes paayein.</p>
-      </div>
-      <div class="card">
-        <label for="kitchenItems">Ghar Mein Mojood Samaan</label>
-        <textarea id="kitchenItems" placeholder="e.g. 2 aalu, 1 pyaz, tamatar, ande, haldi, namak"></textarea>
-        <label for="cookTime">Cooking Time</label>
-        <select id="cookTime">
-          <option value="20 min">20 min (Jhatpat)</option>
-          <option value="30 min" selected>30 min (Aasan)</option>
-          <option value="45+ min">45+ min (Tafseeli)</option>
-        </select>
-        <label for="fridgePhoto">Optional Fridge / Samaan Photo</label>
-        <input id="fridgePhoto" type="file" accept="image/*" />
-        <img id="fridgePreview" class="preview-img" alt="Fridge preview" />
-        <button class="btn btn-primary" id="khanaBtn" type="button" style="margin-top:10px;">3 Dishes Batayein</button>
-        <div id="khanaResult" class="result-box" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- TOOL 5: SAMJHAO -->
-    <section class="tool-panel" id="panel-samjhao">
-      <div class="hero">
-        <span class="badge">Calm Desk · Seedhi Roman Urdu</span>
-        <h1>Har Mushkil Kaghaz Ko Seedhi Urdu Mein Samjhein</h1>
-        <p>Doctor report, bank SMS, rent/job contract ya bill paste karein ya photo upload karein.</p>
-      </div>
-      <div class="card">
-        <label for="docText">Text Paste Karein</label>
-        <textarea id="docText" placeholder="Bank SMS, bill, contract ya report ka text yahan paste karein..."></textarea>
-        <label for="docPhoto">Optional Photo Upload</label>
-        <input id="docPhoto" type="file" accept="image/*" />
-        <img id="docPreview" class="preview-img" alt="Document preview" />
-        <button class="btn btn-primary" id="samjhaoBtn" type="button" style="margin-top:10px;">Seedhi Urdu Mein Samjhao</button>
-        <div id="samjhaoResult" class="result-box" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- SHARED REAL-TIME COMMENTS & ANTI-SPAM SECTION -->
-    <section class="card" id="commentsSection">
-      <h3 style="font-size:16px;">Tajurbay &amp; Comments (<span id="commentToolLabel">Paisa Track</span>)</h3>
-      <p class="muted" style="margin:4px 0 8px;">Links, phone numbers, @handles, earning ads, crypto/BISP bilkul block hain.</p>
-      <label for="commentItem">Optional Dish / Product Naam</label>
-      <input id="commentItem" placeholder="e.g. Daal Mash / Cooking Oil" />
-      <label for="commentText">Aap Ka Comment</label>
-      <textarea id="commentText" placeholder="Apna sacha tajurba share karein..."></textarea>
-      <button class="btn btn-primary" id="postCommentBtn" type="button" style="margin-top:8px;">Comment Post Karein</button>
-      <div id="commentError" class="error-msg"></div>
-      <div id="commentList"></div>
-    </section>
-
-  </main>
-
-  <nav class="bottom-nav" aria-label="Primary Tools">
-    <button class="nav-btn active" data-tool="paisa-track" data-label="Paisa Track"><span>₹</span><span>Paisa Track</span></button>
-    <button class="nav-btn" data-tool="rate-check" data-label="Rate & Check"><span>⚖</span><span>Rate &amp; Check</span></button>
-    <button class="nav-btn" data-tool="life-locker" data-label="Life Locker"><span>🔒</span><span>Life Locker</span></button>
-    <button class="nav-btn" data-tool="aaj-ka-khana" data-label="Aaj Ka Khana"><span>🍲</span><span>Aaj Ka Khana</span></button>
-    <button class="nav-btn" data-tool="samjhao" data-label="Samjhao"><span>📄</span><span>Samjhao</span></button>
-  </nav>
-
-  <!-- Account & Copyable Firestore Rules Modal -->
-  <div class="modal-backdrop" id="accountModal">
-    <div class="modal">
-      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-        <h2>Account &amp; Cloud Sync</h2>
-        <button class="btn btn-sm" id="closeModalBtn" type="button">Close</button>
-      </div>
-      <p class="muted" id="authStatus">Guest Mode Active — Aap ka data locally save ho raha hai.</p>
-      <div id="authFeedback"></div>
-
-      <div class="card" id="loginFormCard" style="padding:12px; margin:10px 0;">
-        <label for="authEmail">Email</label>
-        <input id="authEmail" type="email" placeholder="you@example.com" />
-        <label for="authPass">Password (min 6 characters)</label>
-        <input id="authPass" type="password" placeholder="••••••••" />
-        <div class="row" style="margin-top:10px;">
-          <button class="btn btn-primary" id="emailLoginBtn" type="button">Login</button>
-          <button class="btn" id="emailRegisterBtn" type="button">Register</button>
-          <button class="btn btn-amber" id="googleLoginBtn" type="button">Google Sign-In</button>
-        </div>
-      </div>
-
-      <div id="logoutBox" style="display:none; margin:10px 0;">
-        <button class="btn btn-danger" id="signOutBtn" type="button">Sign Out</button>
-      </div>
-
-      <div class="row" style="justify-content:space-between; align-items:center; margin-top:12px;">
-        <strong style="font-size:13px;">Firestore Security Rules</strong>
-        <button class="btn btn-sm btn-amber" id="copyRulesBtn" type="button">Copy Rules</button>
-      </div>
-      <pre class="rules-box" id="firestoreRules">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/{collection}/{docId} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == userId
-        && collection in ['expenses', 'locker', 'finance_prefs'];
-    }
-    match /comments/{commentId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() >= 2
-        && request.resource.data.text.size() <= 500
-        && request.resource.data.toolId in [
-          'paisa-track','rate-check','life-locker','aaj-ka-khana','samjhao'
-        ];
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy']);
-      allow delete: if request.auth != null
-        && resource.data.uid == request.auth.uid;
-    }
-  }
-}</pre>
-      <p class="muted" style="font-size:12px; margin:4px 0 0;">Paste path: Firebase Console &gt; Build &gt; Firestore Database &gt; Rules</p>
     </div>
+
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, addDoc, deleteDoc, updateDoc,
-      query, where, onSnapshot, arrayUnion, arrayRemove, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+  <script>
+    const imgInput = document.getElementById("productImage");
+    const preview = document.getElementById("preview");
+    let imageBase64 = null;
+    let imageMime = "image/jpeg";
 
-    // =========================================================================
-    // 1. YOUR FIREBASE CONFIG (Already Added)
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyAsnATksiqZzMHOPO64i_bKqLJW6yjq9lw",
-      authDomain: "newweb-d50af.firebaseapp.com",
-      databaseURL: "https://newweb-d50af-default-rtdb.firebaseio.com",
-      projectId: "newweb-d50af",
-      storageBucket: "newweb-d50af.firebasestorage.app",
-      messagingSenderId: "358603295768",
-      appId: "1:358603295768:web:82a9666514a7cb468c476d",
-      measurementId: "G-HG8F4EF777"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const KEYS = {
-      theme: "ss_theme",
-      budget: "ss_budget",
-      expenses: "ss_expenses",
-      locker: "ss_locker",
-      comments: "ss_comments"
-    };
-
-    let activeTool = "paisa-track";
-    let currentUser = null; // null = guest mode
-    let unsubExpenses = null, unsubLocker = null, unsubBudget = null, unsubComments = null;
-
-    const load = (k, fallback) => {
-      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
-    };
-    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    const fmt = (n) => "Rs. " + Math.round(n || 0).toLocaleString("en-PK");
-    const todayStr = () => new Date().toISOString().slice(0, 10);
-    const showAuthMsg = (msg, isErr = false) => {
-      const el = document.getElementById("authFeedback");
-      el.className = isErr ? "error-msg" : "ok-msg";
-      el.textContent = msg;
-    };
-
-    // =========================================================================
-    // 2. THEME TOGGLE, NAV & MODAL
-    // =========================================================================
-    const applyTheme = (t) => {
-      document.documentElement.setAttribute("data-theme", t);
-      document.getElementById("themeToggle").textContent = t === "dark" ? "Light" : "Dark";
-      localStorage.setItem(KEYS.theme, t);
-    };
-    applyTheme(localStorage.getItem(KEYS.theme) || "light");
-    document.getElementById("themeToggle").onclick = () => {
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    };
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.onclick = () => {
-        activeTool = btn.dataset.tool;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".tool-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + activeTool));
-        document.getElementById("commentToolLabel").textContent = btn.dataset.label;
-        subscribeComments();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    imgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) { imageBase64 = null; preview.classList.add("hidden"); return; }
+      imageMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        preview.src = reader.result;
+        preview.classList.remove("hidden");
+        imageBase64 = reader.result.split(",")[1];
       };
+      reader.readAsDataURL(file);
     });
 
-    const modal = document.getElementById("accountModal");
-    document.getElementById("accountBtn").onclick = () => modal.classList.add("open");
-    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
-    document.getElementById("copyRulesBtn").onclick = async () => {
-      await navigator.clipboard.writeText(document.getElementById("firestoreRules").textContent);
-      document.getElementById("copyRulesBtn").textContent = "Copied!";
-      setTimeout(() => (document.getElementById("copyRulesBtn").textContent = "Copy Rules"), 1500);
-    };
+    document.getElementById("checkForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const productName = document.getElementById("productName").value.trim();
+      const userPrice = Number(document.getElementById("userPrice").value);
 
-    // Image previews
-    const bindPreview = (inputId, imgId) => {
-      document.getElementById(inputId).onchange = (e) => {
-        const file = e.target.files?.[0];
-        const img = document.getElementById(imgId);
-        if (!file) { img.style.display = "none"; return; }
-        img.src = URL.createObjectURL(file);
-        img.style.display = "block";
-      };
-    };
-    bindPreview("prodPhoto", "prodPreview");
-    bindPreview("fridgePhoto", "fridgePreview");
-    bindPreview("docPhoto", "docPreview");
+      const loading = document.getElementById("loading");
+      const errorBox = document.getElementById("errorBox");
+      const resultCard = document.getElementById("resultCard");
+      const submitBtn = document.getElementById("submitBtn");
 
-    // =========================================================================
-    // 3. FIREBASE AUTH (Email Login, Register, Google Sign-In, Sign Out)
-    // =========================================================================
-    const friendlyAuthError = (err) => {
-      const code = err?.code || "";
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password") return "Email ya password ghalat hai.";
-      if (code === "auth/user-not-found") return "Ye email register nahi hai — Register button dabayein.";
-      if (code === "auth/email-already-in-use") return "Ye email pehle se register hai — Login button dabayein.";
-      if (code === "auth/weak-password") return "Password kam az kam 6 characters ka rakhein.";
-      if (code === "auth/unauthorized-domain") return "Ye Vercel domain Firebase Console > Authentication > Settings > Authorized domains mein add karein.";
-      if (code === "auth/operation-not-allowed") return "Firebase Console > Authentication > Sign-in method mein ye login enable karein.";
-      return err?.message || "Auth error aaya.";
-    };
+      errorBox.classList.add("hidden");
+      resultCard.classList.add("hidden");
+      loading.classList.remove("hidden");
+      submitBtn.disabled = true;
 
-    document.getElementById("emailLoginBtn").onclick = async () => {
-      const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPass").value;
-      if (!email || !pass) return showAuthMsg("Email aur password dono likhein.", true);
+      const prompt = `You are a Pakistani market price-comparison expert.
+Product Name: "${productName}"
+User's Offered Price: Rs ${userPrice} PKR.
+${imageBase64 ? "An image of the product is attached—inspect it to verify exact model, condition, or packaging." : ""}
+
+Using live Google Search, check current Pakistani websites and marketplaces (e.g., Daraz, PriceOye, OLX, Mega.pk, official stores) and answer concisely in Roman Urdu + English:
+1. Start the FIRST LINE with strictly one verdict tag: [CHEAP], [FAIR], or [EXPENSIVE].
+2. **Real-time Market Price Range (PKR):** Min–Max price on Pakistani websites.
+3. **Verdict Explanation:** Is Rs ${userPrice} cheap, fair, or expensive? How much difference?
+4. **Better / Cheaper Alternatives:** List 2–3 better or better-value alternatives in this price range with short reason.
+5. **Buying Tip:** 1 short practical tip before buying.`;
+
+      const parts = [{ text: prompt }];
+      if (imageBase64) {
+        parts.push({ inline_data: { mime_type: imageMime, data: imageBase64 } });
+      }
+
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        showAuthMsg("Login kamyab! Cloud sync on ho gaya.");
-      } catch (e) { showAuthMsg(friendlyAuthError(e), true); }
-    };
-
-    document.getElementById("emailRegisterBtn").onclick = async () => {
-      const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPass").value;
-      if (!email || pass.length < 6) return showAuthMsg("Valid email aur kam az kam 6-char password likhein.", true);
-      try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-        showAuthMsg("Account ban gaya! Cloud sync on ho gaya.");
-      } catch (e) { showAuthMsg(friendlyAuthError(e), true); }
-    };
-
-    document.getElementById("googleLoginBtn").onclick = async () => {
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-        showAuthMsg("Google Sign-In kamyab!");
-      } catch (e) { showAuthMsg(friendlyAuthError(e), true); }
-    };
-
-    document.getElementById("signOutBtn").onclick = async () => {
-      await signOut(auth);
-      showAuthMsg("Sign out ho gaya — Guest local mode active.");
-    };
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
-      if (unsubLocker) { unsubLocker(); unsubLocker = null; }
-      if (unsubBudget) { unsubBudget(); unsubBudget = null; }
-
-      if (user) {
-        document.getElementById("authStatus").textContent = `Logged in: ${user.displayName || user.email}`;
-        document.getElementById("accountBtn").textContent = "Account ✓";
-        document.getElementById("loginFormCard").style.display = "none";
-        document.getElementById("logoutBox").style.display = "block";
-
-        // Cloud sync with silent local-first fallback if rules are locked
-        unsubExpenses = onSnapshot(collection(db, "users", user.uid, "expenses"), (snap) => {
-          const arr = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          save(KEYS.expenses, arr);
-          renderExpenses();
-        }, () => renderExpenses());
-
-        unsubLocker = onSnapshot(collection(db, "users", user.uid, "locker"), (snap) => {
-          const arr = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          save(KEYS.locker, arr);
-          renderLocker(document.getElementById("lockerSearch").value);
-        }, () => renderLocker(document.getElementById("lockerSearch").value));
-
-        unsubBudget = onSnapshot(doc(db, "users", user.uid, "finance_prefs", "main"), (snap) => {
-          if (snap.exists() && snap.data().monthlyBudget != null) {
-            save(KEYS.budget, Number(snap.data().monthlyBudget));
-            renderExpenses();
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              tools: [{ google_search: {} }]
+            })
           }
-        }, () => {});
-      } else {
-        document.getElementById("authStatus").textContent = "Guest Mode Active — Aap ka data locally save ho raha hai.";
-        document.getElementById("accountBtn").textContent = "Account";
-        document.getElementById("loginFormCard").style.display = "block";
-        document.getElementById("logoutBox").style.display = "none";
-      }
-      renderExpenses();
-      renderLocker(document.getElementById("lockerSearch").value);
-      subscribeComments();
-    });
+        );
 
-    // =========================================================================
-    // 4. TOOL 1 — PAISA TRACK
-    // =========================================================================
-    const detectCategory = (text) => {
-      const s = text.toLowerCase();
-      if (/chai|paratha|roti|khana|biryani|burger|doodh|hotel|sabzi|grocery/.test(s)) return "Khana";
-      if (/petrol|careem|indrive|bike|bus|rickshaw|fuel|safar/.test(s)) return "Safar";
-      if (/bill|bijli|gas|internet|ptcl|jazz|zong|telenor|rent/.test(s)) return "Bills";
-      if (/dawai|doctor|clinic|pharmacy|sehat|hospital/.test(s)) return "Sehat";
-      return "Other";
-    };
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || "API request failed");
 
-    const parseExpense = (raw) => {
-      const match = raw.replace(/,/g, "").match(/(\d+(?:\.\d{1,2})?)/);
-      if (!match) return null;
-      const amount = parseFloat(match[1]);
-      const title = raw.replace(match[0], "").replace(/rs\.?|pkr|paid|to|spent/gi, "").trim() || "Kharcha";
-      return { title, amount, category: detectCategory(raw), date: todayStr() };
-    };
+        const candidate = data?.candidates?.[0];
+        const rawText = candidate?.content?.parts?.map(p => p.text || "").join("\n").trim() || "No response received.";
 
-    const renderExpenses = () => {
-      const expenses = load(KEYS.expenses, []);
-      const budget = Number(load(KEYS.budget, 0));
-      document.getElementById("monthlyBudget").value = budget || "";
-      const today = todayStr();
-      const month = today.slice(0, 7);
-      const dayOfMonth = new Date().getDate();
-      const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+        const badge = document.getElementById("verdictBadge");
+        if (rawText.includes("[CHEAP]")) {
+          badge.className = "px-3 py-1 rounded-full text-xs font-extrabold verdict-cheap";
+          badge.textContent = "SASTA / GOOD DEAL";
+        } else if (rawText.includes("[EXPENSIVE]")) {
+          badge.className = "px-3 py-1 rounded-full text-xs font-extrabold verdict-expensive";
+          badge.textContent = "MEHNGA / OVERPRICED";
+        } else {
+          badge.className = "px-3 py-1 rounded-full text-xs font-extrabold verdict-fair";
+          badge.textContent = "MUNASIB / FAIR PRICE";
+        }
 
-      const todaySum = expenses.filter((e) => e.date === today).reduce((a, b) => a + Number(b.amount || 0), 0);
-      const monthSum = expenses.filter((e) => (e.date || "").startsWith(month)).reduce((a, b) => a + Number(b.amount || 0), 0);
-      const projected = dayOfMonth > 0 ? (monthSum / dayOfMonth) * daysInMonth : 0;
+        document.getElementById("resultText").textContent = rawText.replace(/\[(CHEAP|FAIR|EXPENSIVE)\]\s*/g, "");
 
-      document.getElementById("kpiToday").textContent = fmt(todaySum);
-      document.getElementById("kpiMonth").textContent = fmt(monthSum);
-      document.getElementById("kpiProj").textContent = fmt(projected);
-      document.getElementById("kpiLeft").textContent = budget ? fmt(budget - monthSum) : "Set Budget";
-
-      const list = document.getElementById("expenseList");
-      list.innerHTML = expenses.length ? "" : '<p class="muted">Abhi koi kharcha save nahi hai.</p>';
-      expenses.slice().reverse().forEach((e) => {
-        const row = document.createElement("div");
-        row.className = "list-row";
-        row.innerHTML = `<div><strong>${e.title}</strong><div class="muted"><span class="tag">${e.category}</span>${e.date}</div></div>
-          <div class="row"><span class="mono"><strong>${fmt(e.amount)}</strong></span>
-          <button class="btn btn-danger" type="button">Delete</button></div>`;
-        row.querySelector("button").onclick = async () => {
-          const next = expenses.filter((x) => x.id !== e.id);
-          save(KEYS.expenses, next);
-          renderExpenses();
-          if (currentUser && typeof e.id === "string") {
-            try { await deleteDoc(doc(db, "users", currentUser.uid, "expenses", e.id)); } catch {}
-          }
-        };
-        list.appendChild(row);
-      });
-    };
-
-    document.getElementById("saveBudgetBtn").onclick = async () => {
-      const val = Number(document.getElementById("monthlyBudget").value) || 0;
-      save(KEYS.budget, val);
-      renderExpenses();
-      if (currentUser) {
-        try { await setDoc(doc(db, "users", currentUser.uid, "finance_prefs", "main"), { monthlyBudget: val }, { merge: true }); } catch {}
-      }
-    };
-
-    document.getElementById("addExpenseBtn").onclick = async () => {
-      const inp = document.getElementById("expenseInput");
-      const parsed = parseExpense(inp.value);
-      if (!parsed) return;
-      const localItem = { id: Date.now(), ...parsed };
-      const list = load(KEYS.expenses, []);
-      list.push(localItem);
-      save(KEYS.expenses, list);
-      inp.value = "";
-      renderExpenses();
-      if (currentUser) {
-        try { await addDoc(collection(db, "users", currentUser.uid, "expenses"), parsed); } catch {}
-      }
-    };
-
-    document.getElementById("voiceBtn").onclick = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("Is browser mein voice input supported nahi hai.");
-      const rec = new SR();
-      rec.lang = "en-PK";
-      rec.onresult = (e) => { document.getElementById("expenseInput").value = e.results[0][0].transcript; };
-      rec.start();
-    };
-
-    // =========================================================================
-    // 5. SERVER-SIDE AI CALLER (/api/ai with Image Base64 Support)
-    // =========================================================================
-    const fileToBase64 = (file) => new Promise((resolve) => {
-      if (!file) return resolve(null);
-      const r = new FileReader();
-      r.onload = () => resolve({ data: r.result.split(",")[1], mime: file.type || "image/jpeg" });
-      r.readAsDataURL(file);
-    });
-
-    const askRealAI = async (tool, prompt, fileInputId, boxId, extra = {}, localFallback = null) => {
-      const box = document.getElementById(boxId);
-      box.style.display = "block";
-      box.textContent = "Sacha Saathi AI check kar raha hai...";
-      const file = fileInputId ? document.getElementById(fileInputId)?.files?.[0] : null;
-      const img = await fileToBase64(file);
-      try {
-        const res = await fetch("/api/ai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tool, prompt, extra,
-            imageBase64: img?.data || null,
-            mimeType: img?.mime || null
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        box.textContent = data.summary || "Jawab nahi mila.";
-      } catch (e) {
-        box.textContent = localFallback
-          ? localFallback(e.message)
-          : `AI backend abhi connect nahi (${e.message}). Vercel project mein api/ai.js file add karein aur Settings > Environment Variables mein GEMINI_API_KEY set karke Redeploy karein.`;
-      }
-    };
-
-    document.getElementById("aiCoachBtn").onclick = () => {
-      const expenses = load(KEYS.expenses, []);
-      if (!expenses.length) {
-        const box = document.getElementById("coachResult");
-        box.style.display = "block";
-        box.textContent = "Pehle kam az kam 1 asli kharcha add karein taake AI Coach aap ke real numbers par 3 honest mashware de sake.";
-        return;
-      }
-      const byCat = {};
-      expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
-      const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-      askRealAI("paisa-track", "Analyze my real expenses and give 3 honest saving tips.", null, "coachResult", { expenses, byCat }, () =>
-        `Local Summary (Live AI ke liye /api/ai deploy karein):\n1. Sab se zyada kharcha ${top[0]} (${fmt(top[1])}) par hua hai — aglay hafte is ki rozana limit rakhein.\n2. Total ${expenses.length} entries save hain — har chota kharcha foran add karein.\n3. Monthly budget set karke rozana "Budget Bacha" check karein.`
-      );
-    };
-
-    document.getElementById("rateCheckBtn").onclick = () => {
-      const name = document.getElementById("prodName").value.trim();
-      const price = document.getElementById("prodPrice").value.trim();
-      if (!name && !document.getElementById("prodPhoto").files.length) return;
-      askRealAI("rate-check", name, "prodPhoto", "rateResult", { dukandarRatePKR: price });
-    };
-
-    document.getElementById("khanaBtn").onclick = () => {
-      const items = document.getElementById("kitchenItems").value.trim();
-      const time = document.getElementById("cookTime").value;
-      if (!items && !document.getElementById("fridgePhoto").files.length) return;
-      askRealAI("aaj-ka-khana", items, "fridgePhoto", "khanaResult", { cookingTime: time });
-    };
-
-    document.getElementById("samjhaoBtn").onclick = () => {
-      const text = document.getElementById("docText").value.trim();
-      if (!text && !document.getElementById("docPhoto").files.length) return;
-      askRealAI("samjhao", text, "docPhoto", "samjhaoResult");
-    };
-
-    // =========================================================================
-    // 6. TOOL 3 — LIFE LOCKER (STRICT GROUNDED Q&A)
-    // =========================================================================
-    const renderLocker = (filter = "") => {
-      const items = load(KEYS.locker, []);
-      const q = filter.toLowerCase();
-      const shown = items.filter((i) => !q || (i.title + " " + i.value + " " + (i.tags || []).join(" ")).toLowerCase().includes(q));
-      const list = document.getElementById("lockerList");
-      list.innerHTML = shown.length ? "" : '<p class="muted">Koi record match nahi hua.</p>';
-      shown.slice().reverse().forEach((i) => {
-        const row = document.createElement("div");
-        row.className = "list-row";
-        row.innerHTML = `<div><strong>${i.title}</strong><div class="mono" style="font-size:13px;margin:2px 0;">${i.value}</div>
-          <div>${(i.tags || []).map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>
-          <button class="btn btn-danger" type="button">Delete</button>`;
-        row.querySelector("button").onclick = async () => {
-          save(KEYS.locker, items.filter((x) => x.id !== i.id));
-          renderLocker(document.getElementById("lockerSearch").value);
-          if (currentUser && typeof i.id === "string") {
-            try { await deleteDoc(doc(db, "users", currentUser.uid, "locker", i.id)); } catch {}
-          }
-        };
-        list.appendChild(row);
-      });
-    };
-
-    document.getElementById("saveLockerBtn").onclick = async () => {
-      const title = document.getElementById("lockerTitle").value.trim();
-      const value = document.getElementById("lockerValue").value.trim();
-      if (!title || !value) return;
-      const tags = document.getElementById("lockerTags").value.split(",").map((t) => t.trim()).filter(Boolean);
-      const record = { title, value, tags };
-      const items = load(KEYS.locker, []);
-      items.push({ id: Date.now(), ...record });
-      save(KEYS.locker, items);
-      document.getElementById("lockerTitle").value = "";
-      document.getElementById("lockerValue").value = "";
-      document.getElementById("lockerTags").value = "";
-      renderLocker();
-      if (currentUser) {
-        try { await addDoc(collection(db, "users", currentUser.uid, "locker"), record); } catch {}
-      }
-    };
-
-    document.getElementById("lockerSearch").oninput = (e) => renderLocker(e.target.value);
-    document.getElementById("lockerAskBtn").onclick = () => {
-      const q = document.getElementById("lockerSearch").value.trim().toLowerCase();
-      const box = document.getElementById("lockerQaResult");
-      box.style.display = "block";
-      const words = q.split(/\s+/).filter((w) => w.length > 2);
-      const hits = load(KEYS.locker, []).filter((i) =>
-        words.some((w) => (i.title + " " + i.value + " " + (i.tags || []).join(" ")).toLowerCase().includes(w))
-      );
-      box.textContent = hits.length
-        ? hits.map((h) => `${h.title}: ${h.value}`).join("\n")
-        : "Ye maloomat aap ke Life Locker mein mojood nahi hai.";
-    };
-
-    // =========================================================================
-    // 7. STRICT ANTI-SPAM MODERATION + REAL-TIME COMMENTS & LIKES
-    // =========================================================================
-    const BLOCK_RULES = [
-      { re: /(https?:\/\/|www\.|wa\.me|t\.me|bit\.ly|\b\w+\.(com|pk|net|org|io|xyz|co|info|me)\b|\bdot\s*(com|pk|net)\b)/i, msg: "Links ya website addresses comment mein allowed nahi hain." },
-      { re: /(@[a-z0-9_]{3,}|(\+?92|0)[\s-]?3\d{2}[\s-]?\d{7}|\b\d{10,13}\b|\b(whatsapp|dm\s*me|inbox|contact\s*me)\b)/i, msg: "Phone number, @handle, ya WhatsApp/DM allowed nahi hai." },
-      { re: /\b(online\s*earning|paisa\s*kamao|ghar\s*bethe|referral|promo\s*code|invite\s*code|earn\s*daily)\b/i, msg: "Earning ads, referral ya promo codes share karna mana hai." },
-      { re: /\b(crypto|bitcoin|usdt|forex|trading\s*signal|bisp|ehsaas|lottery|inaam)\b/i, msg: "Crypto, forex, BISP ya lottery comments allowed nahi hain." }
-    ];
-
-    const validateComment = (text) => {
-      const clean = text.trim();
-      if (clean.length < 2) return { ok: false, msg: "Comment bohat chota hai." };
-      if (clean.length > 500) return { ok: false, msg: "Comment 500 huroof se chota rakhein." };
-      for (const r of BLOCK_RULES) if (r.re.test(clean)) return { ok: false, msg: r.msg };
-      return { ok: true };
-    };
-
-    const renderCommentsList = (comments) => {
-      const myUid = currentUser?.uid || "guest-local";
-      const box = document.getElementById("commentList");
-      box.innerHTML = comments.length ? "" : '<p class="muted" style="margin-top:8px;">Abhi is tool par koi comment nahi hai.</p>';
-      comments.forEach((c) => {
-        const liked = (c.likedBy || []).includes(myUid);
-        const div = document.createElement("div");
-        div.className = "comment-card";
-        div.innerHTML = `
-          <div class="comment-meta">
-            <span><strong>${c.author || "User"}</strong> ${c.item ? `<span class="tag">${c.item}</span>` : ""}</span>
-            <span>${c.date || ""}</span>
-          </div>
-          <div style="font-size:14px;">${c.text}</div>
-          <div class="row" style="margin-top:6px;">
-            <button class="btn btn-sm" data-like="1">${liked ? "Liked" : "Like"} (${(c.likedBy || []).length})</button>
-            ${c.uid === myUid ? '<button class="btn btn-danger" data-del="1">Delete</button>' : ""}
-          </div>`;
-        div.querySelector("[data-like]").onclick = async () => {
-          if (currentUser && typeof c.id === "string" && !c.localOnly) {
-            try {
-              await updateDoc(doc(db, "comments", c.id), {
-                likedBy: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
-              });
-              return;
-            } catch {}
-          }
-          const next = load(KEYS.comments, []).map((x) => {
-            if (x.id !== c.id) return x;
-            const likes = new Set(x.likedBy || []);
-            likes.has(myUid) ? likes.delete(myUid) : likes.add(myUid);
-            return { ...x, likedBy: [...likes] };
+        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+        const sourcesWrap = document.getElementById("sourcesWrap");
+        const sourcesList = document.getElementById("sourcesList");
+        sourcesList.innerHTML = "";
+        const validLinks = chunks.filter(c => c?.web?.uri);
+        if (validLinks.length) {
+          validLinks.forEach(c => {
+            const a = document.createElement("a");
+            a.href = c.web.uri;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200";
+            a.textContent = c.web.title || c.web.uri;
+            sourcesList.appendChild(a);
           });
-          save(KEYS.comments, next);
-          renderCommentsList(next.filter((x) => x.toolId === activeTool).reverse());
-        };
-        const delBtn = div.querySelector("[data-del]");
-        if (delBtn) delBtn.onclick = async () => {
-          if (currentUser && typeof c.id === "string" && !c.localOnly) {
-            try { await deleteDoc(doc(db, "comments", c.id)); return; } catch {}
-          }
-          const next = load(KEYS.comments, []).filter((x) => x.id !== c.id);
-          save(KEYS.comments, next);
-          renderCommentsList(next.filter((x) => x.toolId === activeTool).reverse());
-        };
-        box.appendChild(div);
-      });
-    };
+          sourcesWrap.classList.remove("hidden");
+        } else {
+          sourcesWrap.classList.add("hidden");
+        }
 
-    const subscribeComments = () => {
-      if (unsubComments) { unsubComments(); unsubComments = null; }
-      const localFiltered = load(KEYS.comments, []).filter((c) => c.toolId === activeTool).reverse();
-      renderCommentsList(localFiltered);
-      try {
-        const q = query(collection(db, "comments"), where("toolId", "==", activeTool));
-        unsubComments = onSnapshot(q, (snap) => {
-          const cloud = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          cloud.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-          renderCommentsList(cloud);
-        }, () => {});
-      } catch {}
-    };
-
-    document.getElementById("postCommentBtn").onclick = async () => {
-      const err = document.getElementById("commentError");
-      const text = document.getElementById("commentText").value;
-      const item = document.getElementById("commentItem").value.trim();
-      const check = validateComment(text);
-      if (!check.ok) { err.textContent = check.msg; return; }
-      err.textContent = "";
-
-      const payload = {
-        toolId: activeTool,
-        uid: currentUser?.uid || "guest-local",
-        author: currentUser ? (currentUser.displayName || currentUser.email.split("@")[0]) : "Guest User",
-        item,
-        text: text.trim(),
-        likedBy: [],
-        date: todayStr()
-      };
-
-      document.getElementById("commentText").value = "";
-      document.getElementById("commentItem").value = "";
-
-      if (currentUser) {
-        try {
-          await addDoc(collection(db, "comments"), { ...payload, createdAt: serverTimestamp() });
-          return;
-        } catch {}
+        resultCard.classList.remove("hidden");
+      } catch (err) {
+        errorBox.textContent = "Error: " + err.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        loading.classList.add("hidden");
+        submitBtn.disabled = false;
       }
-      const all = load(KEYS.comments, []);
-      all.push({ id: Date.now() + Math.random(), localOnly: true, ...payload });
-      save(KEYS.comments, all);
-      renderCommentsList(all.filter((c) => c.toolId === activeTool).reverse());
-    };
-
-    // Initial render
-    renderExpenses();
-    renderLocker();
-    subscribeComments();
+    });
   </script>
 </body>
 </html>
